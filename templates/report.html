@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Phishing Report</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Submit a Phishing Report</h1>
+
+        <div class="feature-link">
+            <strong>What should you report?</strong>
+            <p>
+                Report messages that request passwords or financial information,
+                create unusual urgency, contain unexpected attachments, or come
+                from suspicious sender addresses.
+            </p>
+            <p>
+                Do not click suspicious links or open attachments before submitting
+                your report.
+            </p>
+        </div>
+
+        {% if success %}
+            <p class="success">
+                <strong>Your phishing report was submitted successfully.</strong>
+            </p>
+        {% endif %}
+
+        {% if error %}
+            <p class="error">
+                <strong>{{ error }}</strong>
+            </p>
+        {% endif %}
+
+        <form method="POST" id="reportForm" novalidate>
+            <p>
+                <label for="sender">Suspicious Sender Email:</label><br>
+                <input
+                    type="text"
+                    id="sender"
+                    name="sender"
+                    value="{{ sender or '' }}"
+                    placeholder="example@domain.com"
+                    required>
+            </p>
+
+            <p>
+                <label for="subject">Email Subject:</label><br>
+                <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                    value="{{ subject or '' }}"
+                    required>
+            </p>
+
+            <p>
+                <label for="description">
+                    Why does the email seem suspicious?
+                </label><br>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="6"
+                    placeholder="Describe any suspicious links, requests, threats, or unusual details."
+                    required>{{ description or '' }}</textarea>
+            </p>
+
+            <button type="submit">Submit Report</button>
+        </form>
+
+        <p><a href="/training">Review Phishing Warning Signs</a></p>
+        <p><a href="/">Return to Home</a></p>
+    </div>
+
+    <script>
+        document.getElementById("reportForm").addEventListener("submit", function(event) {
+            const sender = document.getElementById("sender").value.trim();
+            const subject = document.getElementById("subject").value.trim();
+            const description = document.getElementById("description").value.trim();
+
+            const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+            if (!emailPattern.test(sender)) {
+                event.preventDefault();
+                alert("Please enter a valid sender email address.");
+                return;
+            }
+
+            if (!subject || !description) {
+                event.preventDefault();
+                alert("Please complete every field.");
+            }
+        });
+    </script>
+</body>
+</html>

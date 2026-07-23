@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Administrator Dashboard</h1>
+
+        <p>
+            <a href="{{ url_for('admin_logout') }}">Log Out</a>
+        </p>
+
+        {% if updated %}
+            <p class="success">
+                <strong>Report status updated successfully.</strong>
+            </p>
+        {% endif %}
+
+        <h2>Submitted Phishing Reports</h2>
+
+        {% if reports %}
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report[0] }}</td>
+                    <td>{{ report[1] }}</td>
+                    <td>{{ report[2] }}</td>
+                    <td>{{ report[3] }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('update_status', report_id=report[0]) }}">
+
+                            <select name="status">
+                                <option value="New"
+                                    {% if report[4] == "New" %}selected{% endif %}>
+                                    New
+                                </option>
+
+                                <option value="Under Review"
+                                    {% if report[4] == "Under Review" %}selected{% endif %}>
+                                    Under Review
+                                </option>
+
+                                <option value="Resolved"
+                                    {% if report[4] == "Resolved" %}selected{% endif %}>
+                                    Resolved
+                                </option>
+                            </select>
+
+                            <button type="submit">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No phishing reports have been submitted.</p>
+        {% endif %}
+
+        <p><a href="/">Return to Home</a></p>
+    </div>
+</body>
+</html>
